@@ -7,63 +7,11 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <main class="page-wrapper">
-        <section class="content-area">
-            <header>
-                <h1>Top Anime com score acima de 9</h1>
-                <p>Mostrando apenas animes cujo score é maior que 9</p>
-            </header>
-
-            <section id="animeGrid" class="anime-grid" aria-live="polite">
-                <p class="loading">Carregando animes...</p>
-            </section>
-        </section>
-
-        <aside id="animeDetail" class="anime-detail hidden" aria-label="Detalhes do anime">
-            <div class="detail-wrapper">
-                <button type="button" id="closeDetail" class="detail-close" aria-label="Fechar detalhes">×</button>
-                <div class="detail-header">
-                    <h2>Detalhes do anime</h2>
-                    <p>Selecione uma capa para ver mais informações.</p>
-                </div>
-                <div id="detailContent" class="detail-content">
-                    <img id="detailImage" src="" alt="Capa do anime" />
-                    <div class="detail-text">
-                        <h3 id="detailTitle"></h3>
-                        <p class="detail-meta"><strong>Rating:</strong> <span id="detailRating"></span></p>
-                        <p class="detail-meta"><strong>Data de lançamento:</strong> <span id="detailDate"></span></p>
-                        <p class="detail-meta"><strong>Tipo:</strong> <span id="detailType"></span></p>
-                        <p class="detail-meta"><strong>Episódios:</strong> <span id="detailEpisodes"></span></p>
-                        <p class="detail-meta"><strong>Géneros:</strong> <span id="detailGenres"></span></p>
-                        <p class="detail-description" id="detailSynopsis"></p>
-                        <a id="detailLink" class="detail-link" href="#" target="_blank" rel="noopener noreferrer">Ver página oficial</a>
-                    </div>
-                </div>
-            </div>
-        </aside>
-    </main>
-
-    <footer>
-        <p>&copy; <span id="currentYear"></span> Marcos</p>
-    </footer>
+    <div id="app"></div>
 
     <script>
-        const grid = document.getElementById('animeGrid');
-        const yearSpan = document.getElementById('currentYear');
-        const detailPanel = document.getElementById('animeDetail');
-        const closeDetail = document.getElementById('closeDetail');
-        const detailImage = document.getElementById('detailImage');
-        const detailTitle = document.getElementById('detailTitle');
-        const detailRating = document.getElementById('detailRating');
-        const detailDate = document.getElementById('detailDate');
-        const detailType = document.getElementById('detailType');
-        const detailEpisodes = document.getElementById('detailEpisodes');
-        const detailGenres = document.getElementById('detailGenres');
-        const detailSynopsis = document.getElementById('detailSynopsis');
-        const detailLink = document.getElementById('detailLink');
-        let animes = [];
-
-        yearSpan.textContent = new Date().getFullYear();
+        let animeList = [];
+        let detailPanel, grid, closeDetail;
 
         function formatDate(dateString) {
             if (!dateString) return 'Desconhecida';
@@ -71,7 +19,103 @@
             return date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
         }
 
+        // Cria a estrutura HTML completa da página dinamicamente.
+        function renderPage() {
+            const app = document.getElementById('app');
+
+            // Cria a main com a estrutura básica
+            const main = document.createElement('main');
+            main.className = 'page-wrapper';
+
+            const contentArea = document.createElement('section');
+            contentArea.className = 'content-area';
+
+            const header = document.createElement('header');
+            header.innerHTML = `
+                <h1>Top Anime com score acima de 9</h1>
+                <p>Mostrando apenas animes cujo score é maior que 9</p>
+            `;
+
+            grid = document.createElement('section');
+            grid.id = 'animeGrid';
+            grid.className = 'anime-grid';
+            grid.setAttribute('aria-live', 'polite');
+            grid.innerHTML = '<p class="loading">Carregando animes...</p>';
+
+            contentArea.appendChild(header);
+            contentArea.appendChild(grid);
+            main.appendChild(contentArea);
+
+          
+            detailPanel = document.createElement('aside');
+            detailPanel.id = 'animeDetail';
+            detailPanel.className = 'anime-detail hidden';
+            detailPanel.setAttribute('aria-label', 'Detalhes do anime');
+
+            const detailWrapper = document.createElement('div');
+            detailWrapper.className = 'detail-wrapper';
+
+            closeDetail = document.createElement('button');
+            closeDetail.type = 'button';
+            closeDetail.id = 'closeDetail';
+            closeDetail.className = 'detail-close';
+            closeDetail.setAttribute('aria-label', 'Fechar detalhes');
+            closeDetail.textContent = '×';
+
+            const detailHeader = document.createElement('div');
+            detailHeader.className = 'detail-header';
+            detailHeader.innerHTML = `
+                <h2>Detalhes do anime</h2>
+                <p>Selecione uma capa para ver mais informações.</p>
+            `;
+
+            const detailContent = document.createElement('div');
+            detailContent.id = 'detailContent';
+            detailContent.className = 'detail-content';
+            detailContent.innerHTML = `
+                <img id="detailImage" src="" alt="Capa do anime" />
+                <div class="detail-text">
+                    <h3 id="detailTitle"></h3>
+                    <p class="detail-meta"><strong>Rating:</strong> <span id="detailRating"></span></p>
+                    <p class="detail-meta"><strong>Data de lançamento:</strong> <span id="detailDate"></span></p>
+                    <p class="detail-meta"><strong>Tipo:</strong> <span id="detailType"></span></p>
+                    <p class="detail-meta"><strong>Episódios:</strong> <span id="detailEpisodes"></span></p>
+                    <p class="detail-meta"><strong>Géneros:</strong> <span id="detailGenres"></span></p>
+                    <p class="detail-description" id="detailSynopsis"></p>
+                    <a id="detailLink" class="detail-link" href="#" target="_blank" rel="noopener noreferrer">Ver página oficial</a>
+                </div>
+            `;
+
+            detailWrapper.appendChild(closeDetail);
+            detailWrapper.appendChild(detailHeader);
+            detailWrapper.appendChild(detailContent);
+            detailPanel.appendChild(detailWrapper);
+
+            main.appendChild(detailPanel);
+
+        
+            const footer = document.createElement('footer');
+            const currentYear = new Date().getFullYear();
+            footer.innerHTML = `<p>&copy; ${currentYear} Marcos</p>`;
+
+            app.appendChild(main);
+            app.appendChild(footer);
+
+            
+            closeDetail.addEventListener('click', closeDetails);
+        }
+
         function showDetails(anime) {
+            const detailImage = document.getElementById('detailImage');
+            const detailTitle = document.getElementById('detailTitle');
+            const detailRating = document.getElementById('detailRating');
+            const detailDate = document.getElementById('detailDate');
+            const detailType = document.getElementById('detailType');
+            const detailEpisodes = document.getElementById('detailEpisodes');
+            const detailGenres = document.getElementById('detailGenres');
+            const detailSynopsis = document.getElementById('detailSynopsis');
+            const detailLink = document.getElementById('detailLink');
+
             detailImage.src = anime.image;
             detailImage.alt = `Capa de ${anime.title}`;
             detailTitle.textContent = anime.title;
@@ -85,21 +129,50 @@
             detailPanel.classList.remove('hidden');
         }
 
+        
         function closeDetails() {
             detailPanel.classList.add('hidden');
         }
 
-        closeDetail.addEventListener('click', closeDetails);
+        
+        function renderAnimeCards() {
+            if (animeList.length === 0) {
+                grid.innerHTML = '<p class="fallback">Nenhum anime com score acima de 9 foi encontrado.</p>';
+                return;
+            }
 
-        async function obterDados() {
+            grid.innerHTML = animeList.map((anime, index) => `
+                <article class="anime-card">
+                    <button type="button" class="anime-card-button" data-index="${index}">
+                        <img src="${anime.image}" alt="Capa de ${anime.title}">
+                        <div class="anime-info">
+                            <h2>${anime.title}</h2>
+                            <span>Score: ${anime.score}</span>
+                        </div>
+                    </button>
+                </article>
+            `).join('');
+
+            // Adiciona um evento de clique a cada botão do card para abrir os detalhes.
+            grid.querySelectorAll('.anime-card-button').forEach(button => {
+                button.addEventListener('click', () => {
+                    const index = Number(button.dataset.index);
+                    showDetails(animeList[index]);
+                });
+            });
+        }
+
+        
+        async function fetchAnimeData() {
             try {
-                const resposta = await fetch('https://api.jikan.moe/v4/top/anime');
-                if (!resposta.ok) {
-                    throw new Error('Erro ao obter dados: ' + resposta.status);
+                const response = await fetch('https://api.jikan.moe/v4/top/anime');
+                if (!response.ok) {
+                    throw new Error('Erro ao obter dados: ' + response.status);
                 }
 
-                const dados = await resposta.json();
-                animes = dados.data
+                const data = await response.json();
+            
+                animeList = data.data
                     .filter(anime => anime.score > 9)
                     .map(anime => ({
                         title: anime.title,
@@ -114,36 +187,16 @@
                         synopsis: anime.synopsis || 'Sem sinopse disponível.'
                     }));
 
-                if (animes.length === 0) {
-                    grid.innerHTML = '<p class="fallback">Nenhum anime com score acima de 9 foi encontrado.</p>';
-                    return;
-                }
-
-                grid.innerHTML = animes.map((anime, index) => `
-                    <article class="anime-card">
-                        <button type="button" class="anime-card-button" data-index="${index}">
-                            <img src="${anime.image}" alt="Capa de ${anime.title}">
-                            <div class="anime-info">
-                                <h2>${anime.title}</h2>
-                                <span>Score: ${anime.score}</span>
-                            </div>
-                        </button>
-                    </article>
-                `).join('');
-
-                grid.querySelectorAll('.anime-card-button').forEach(button => {
-                    button.addEventListener('click', () => {
-                        const index = Number(button.dataset.index);
-                        showDetails(animes[index]);
-                    });
-                });
-            } catch (erro) {
+                renderAnimeCards();
+            } catch (error) {
                 grid.innerHTML = `<p class="fallback">Ocorreu um erro ao carregar os animes. Tente novamente mais tarde.</p>`;
-                console.error('Ocorreu um erro:', erro);
+                console.error('Ocorreu um erro:', error);
             }
         }
 
-        obterDados();
+
+        renderPage();
+        fetchAnimeData();
     </script>
 </body>
 </html>
